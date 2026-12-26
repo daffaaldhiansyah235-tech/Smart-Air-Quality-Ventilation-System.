@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dokumentasi proyek IoT Smart Air Quality Ventilation System berbasis ESP32 dan sensor MQ-135.">
+  <title>Smart Air Quality | Proyek IoT</title>
+  <style>
+    :root {
+      --bg: #07111f; --panel: #101f33; --panel2: #142740; --text: #edf5ff;
+      --muted: #a9bbcf; --cyan: #48d6d2; --blue: #65a8ff; --line: rgba(255,255,255,.11);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, 92%); margin: auto; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(7,17,31,.88); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 800; letter-spacing: .2px; display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg,var(--cyan),var(--blue)); color: #06121e; font-weight: 900; }
+    .navlinks { display: flex; gap: 22px; color: var(--muted); font-size: .93rem; }
+    .navlinks a:hover { color: var(--cyan); }
+    .hero { padding: 94px 0 76px; background: radial-gradient(ellipse at 80% 15%, rgba(72,214,210,.15), transparent 34%), radial-gradient(ellipse at 10% 70%, rgba(101,168,255,.13), transparent 35%); }
+    .tag { display: inline-flex; gap: 8px; align-items: center; color: var(--cyan); border: 1px solid rgba(72,214,210,.3); background: rgba(72,214,210,.08); border-radius: 999px; padding: 6px 13px; font-size: .83rem; font-weight: 700; }
+    h1 { font-size: clamp(2.5rem, 6vw, 4.7rem); line-height: 1.08; letter-spacing: -2px; max-width: 850px; margin: 22px 0; }
+    .gradient { background: linear-gradient(90deg,var(--cyan),var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--muted); max-width: 720px; font-size: 1.12rem; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+    .btn { display: inline-block; padding: 12px 19px; border-radius: 12px; font-weight: 750; background: linear-gradient(110deg,var(--cyan),var(--blue)); color: #06121e; }
+    .btn.secondary { color: var(--text); background: transparent; border: 1px solid var(--line); }
+    section { padding: 72px 0; }
+    .section-head { max-width: 720px; margin-bottom: 30px; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; font-size: .78rem; letter-spacing: 2px; font-weight: 800; }
+    h2 { font-size: clamp(1.8rem,4vw,2.6rem); line-height: 1.2; margin: 8px 0 12px; letter-spacing: -.8px; }
+    .section-head p, .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+    .card { background: linear-gradient(150deg,var(--panel),rgba(16,31,51,.72)); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 13px; background: rgba(72,214,210,.1); font-size: 1.35rem; margin-bottom: 14px; }
+    h3 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card p { color: var(--muted); margin: 0; font-size: .95rem; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+    .steps { display: grid; gap: 13px; }
+    .step { display: flex; gap: 14px; padding: 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; }
+    .num { flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: rgba(101,168,255,.15); color: var(--blue); font-weight: 800; }
+    .step p { color: var(--muted); margin: 3px 0 0; font-size: .93rem; }
+    .specs { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 14px; background: var(--panel); }
+    .specs td { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .specs td:first-child { color: var(--muted); width: 42%; }
+    .specs tr:last-child td { border-bottom: 0; }
+    .callout { border: 1px solid rgba(72,214,210,.25); background: rgba(72,214,210,.07); border-radius: 17px; padding: 20px; color: var(--muted); }
+    .callout strong { color: var(--text); }
+    .code { background: #050c16; color: #b9d5ec; border: 1px solid var(--line); border-radius: 14px; padding: 18px; overflow-x: auto; font: .9rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .profile { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .field { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .field small { display: block; color: var(--muted); margin-bottom: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+    @media (max-width: 760px) {
+      .navlinks { gap: 12px; font-size: .82rem; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .hero { padding-top: 70px; }
+    }
+    @media (max-width: 520px) {
+      .navlinks a:nth-child(2), .navlinks a:nth-child(3) { display: none; }
+      .grid, .profile { grid-template-columns: 1fr; }
+      h1 { letter-spacing: -1.2px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="#home"><span class="brand-mark">SA</span> Smart Air Quality</a>
+    <div class="navlinks">
+      <a href="#tentang">Tentang</a><a href="#komponen">Komponen</a><a href="#cara-kerja">Cara Kerja</a><a href="#identitas">Identitas</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <span class="tag">● PROYEK INTERNET OF THINGS (IoT)</span>
+      <h1>Smart Air Quality <span class="gradient">Ventilation System</span></h1>
+      <p class="lead">Sistem ventilasi otomatis berbasis ESP32 yang memantau perubahan kualitas udara menggunakan sensor MQ-135 dan mengaktifkan kipas melalui relay ketika nilai pembacaan melewati ambang yang ditentukan.</p>
+      <div class="actions">
+        <a class="btn" href="#tentang">Jelajahi Proyek</a>
+        <a class="btn secondary" href="#cara-kerja">Lihat Cara Kerja</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tentang">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">01 / Gambaran Umum</span>
+        <h2>Tentang Proyek</h2>
+        <p>Proyek ini dirancang untuk membantu memantau kondisi udara dan memberikan respons ventilasi secara otomatis. ESP32 menjadi pusat kendali yang membaca sensor, mengatur relay, serta mengirimkan data ke dashboard Blynk saat koneksi internet tersedia.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">🌫️</div><h3>Pemantauan Udara</h3><p>Sensor MQ-135 mendeteksi perubahan respons terhadap sejumlah gas dan polutan di udara.</p></article>
+        <article class="card"><div class="icon">⚙️</div><h3>Kontrol Otomatis</h3><p>ESP32 membandingkan nilai sensor dengan ambang batas untuk mengaktifkan atau mematikan kipas.</p></article>
+        <article class="card"><div class="icon">📱</div><h3>Monitoring IoT</h3><p>Data sensor dan status kipas dapat dipantau melalui Blynk ketika ESP32 terhubung ke internet.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="komponen">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">02 / Perangkat</span>
+        <h2>Komponen yang Digunakan</h2>
+        <p>Berikut komponen utama pada rancangan sistem.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">🧠</div><h3>ESP32 DevKit</h3><p>Mikrokontroler utama untuk membaca sensor, menjalankan logika kontrol, dan berkomunikasi melalui Wi-Fi.</p></article>
+        <article class="card"><div class="icon">🔬</div><h3>Sensor MQ-135</h3><p>Sensor gas dengan keluaran analog yang digunakan sebagai indikator perubahan kondisi udara.</p></article>
+        <article class="card"><div class="icon">🔌</div><h3>Relay 1 Channel</h3><p>Sakelar elektronik untuk mengendalikan suplai daya kipas berdasarkan sinyal dari ESP32.</p></article>
+        <article class="card"><div class="icon">🌀</div><h3>Kipas DC 5V</h3><p>Kipas sebagai aktuator untuk membantu sirkulasi udara ketika sistem mengaktifkannya.</p></article>
+        <article class="card"><div class="icon">📶</div><h3>Wi-Fi / Hotspot</h3><p>Jaringan 2,4 GHz yang menghubungkan ESP32 ke internet untuk mengirimkan data ke Blynk.</p></article>
+        <article class="card"><div class="icon">☁️</div><h3>Blynk IoT</h3><p>Platform dashboard untuk menampilkan nilai sensor dan status kipas dari perangkat.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara-kerja">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">03 / Sistem</span>
+        <h2>Bagaimana Sistem Bekerja?</h2>
+        <p>Alur kerja dari pembacaan sensor sampai kipas merespons kondisi udara.</p>
+      </div>
+      <div class="split">
+        <div class="steps">
+          <div class="step"><span class="num">1</span><div><strong>Sensor membaca kondisi udara</strong><p>MQ-135 menghasilkan sinyal analog yang dibaca melalui GPIO34 ESP32.</p></div></div>
+          <div class="step"><span class="num">2</span><div><strong>ESP32 memproses data</strong><p>Nilai sensor dibandingkan dengan ambang batas yang ditentukan pada program.</p></div></div>
+          <div class="step"><span class="num">3</span><div><strong>Relay mengendalikan kipas</strong><p>Jika nilai melewati ambang, ESP32 mengaktifkan relay sehingga kipas menyala.</p></div></div>
+          <div class="step"><span class="num">4</span><div><strong>Data dikirim ke Blynk</strong><p>Nilai sensor dan status kipas dikirim melalui Wi-Fi untuk ditampilkan pada dashboard.</p></div></div>
+        </div>
+        <div>
+          <table class="specs">
+            <tr><td>Board</td><td>ESP32 DevKit V1</td></tr>
+            <tr><td>Sensor</td><td>MQ-135</td></tr>
+            <tr><td>Pin analog sensor</td><td>GPIO34 (melalui pembagi tegangan)</td></tr>
+            <tr><td>Pin relay</td><td>GPIO26</td></tr>
+            <tr><td>Catu kipas</td><td>DC 5V</td></tr>
+            <tr><td>Blynk Virtual Pin</td><td>V0: nilai sensor · V1: status kipas</td></tr>
+          </table>
+          <div class="callout" style="margin-top:16px"><strong>Catatan pengukuran:</strong> Nilai ADC MQ-135 pada proyek ini merupakan pembacaan relatif untuk demonstrasi dan pengaturan ambang. Nilai tersebut bukan angka AQI atau ppm yang terkalibrasi.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="koneksi">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">04 / Konektivitas</span>
+        <h2>Integrasi dengan Blynk IoT</h2>
+        <p>Dashboard Blynk digunakan untuk melihat data yang dikirimkan ESP32 melalui koneksi internet.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">📊</div><h3>Virtual Pin V0</h3><p>Menampilkan nilai pembacaan analog sensor MQ-135 dengan rentang ADC 0–4095.</p></article>
+        <article class="card"><div class="icon">💡</div><h3>Virtual Pin V1</h3><p>Menampilkan status kipas: 0 berarti mati dan 1 berarti menyala.</p></article>
+        <article class="card"><div class="icon">📡</div><h3>Koneksi Wi-Fi</h3><p>ESP32 dapat memakai hotspot ponsel 2,4 GHz sebagai akses internet menuju Blynk Cloud.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pengembangan">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">05 / Pengembangan</span>
+        <h2>Catatan Pengujian dan Pengembangan</h2>
+      </div>
+      <div class="callout">
+        Sistem perlu melalui pemanasan sensor dan pengujian ambang pada kondisi nyata. Untuk menjaga kestabilan, kontrol kipas sebaiknya tetap berjalan secara lokal di ESP32 meskipun koneksi internet terputus. Pastikan sumber 5V mampu menyuplai arus untuk sensor, relay, dan kipas; gunakan ground bersama dan jangan memasukkan tegangan di atas 3,3V ke pin ADC ESP32.
+      </div>
+      <p class="muted" style="margin-top:18px">Pengembangan berikutnya dapat mencakup kalibrasi sensor, pencatatan data, notifikasi, serta penambahan sensor partikulat yang lebih sesuai jika diperlukan pengukuran kualitas udara yang lebih akurat.</p>
+    </div>
+  </section>
+
+  <section id="identitas">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">06 / Identitas</span>
+        <h2>Identitas Pembuat</h2>
+        <p>Silakan ubah bagian ini sesuai identitas dan kelompok tugas kamu.</p>
+      </div>
+      <div class="profile">
+        <div class="field"><small>Nama</small><strong>[Isi nama kamu]</strong></div>
+        <div class="field"><small>NIM</small><strong>[Isi NIM]</strong></div>
+        <div class="field"><small>Program Studi</small><strong>Teknik Mesin</strong></div>
+        <div class="field"><small>Universitas</small><strong>Universitas Majalengka</strong></div>
+        <div class="field"><small>Mata Kuliah</small><strong>[Isi nama mata kuliah]</strong></div>
+        <div class="field"><small>Dosen Pengampu</small><strong>[Isi nama dosen]</strong></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© <span id="year"></span> Smart Air Quality Ventilation System</span>
+    <span>Proyek tugas Internet of Things (IoT)</span>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
